@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
   for (const cd of CADERNOS[dia]) {
     const url = `${BASE}${ano}_${tipo === 'prova' ? 'PV' : 'GB'}_impresso_D${dia}_${cd}.pdf`;
     try {
-      const r = await fetch(url, { redirect: 'follow', cache: 'no-store', headers: { 'User-Agent': UA, Accept: 'application/pdf,*/*', 'Accept-Language': 'pt-BR,pt;q=0.9' } });
+      const r = await fetch(url, { redirect: 'follow', cache: 'no-store', signal: AbortSignal.timeout(20000), headers: { 'User-Agent': UA, Accept: 'application/pdf,*/*', 'Accept-Language': 'pt-BR,pt;q=0.9' } });
       if (r.ok && r.body && !(r.headers.get('content-type') ?? '').includes('html')) {
         const h: Record<string, string> = {
           'Content-Type': 'application/pdf',

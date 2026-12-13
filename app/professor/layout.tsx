@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { exigirPerfil } from '@/lib/sessao';
 import { menuDe } from '@/lib/menus';
+import { TUTORIAL_VERSAO } from '@/lib/tutorial';
 import { Shell } from '@/components/Shell';
 import { rotuloDoPapel } from '@/lib/rotulo';
 
@@ -16,5 +17,5 @@ export default async function ProfessorLayout({ children }: { children: React.Re
     rotuloDoPapel(db, perfil),
   ]);
   const { menu, extra } = menuDe(perfil.papel, { duvidas, redacoes, cadastros });
-  return <Shell menu={menu} extra={extra} nome={perfil.nome} papel={rotulo}>{children}</Shell>;
+  return <Shell menu={menu} extra={extra} nome={perfil.nome} papel={rotulo} tutorial={{ papel: perfil.papel, visto: perfil.tutorial_versao === undefined || perfil.tutorial_versao >= TUTORIAL_VERSAO }}>{children}</Shell>;
 }

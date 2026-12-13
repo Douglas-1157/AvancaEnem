@@ -24,7 +24,7 @@ export default async function Desempenho() {
         info={[['Acerto geral', `${pct(a.acertos, a.respondidas)}%`], ['Questões', a.respondidas], ['Ainda erro', a.ainda_erradas], ['Erros repetidos', a.reincidentes]]}
         acao={<BotaoErros qtd={a.ainda_erradas} />} />
       <Painel a={a} />
-      <div className="card"><p className="sub">Quer refazer as questões? Abra o <Link href="/aluno/erros">Caderno de erros</Link>.</p></div>
+      <div className="card"><p className="sub">Quer refazer as questões? Abra o <Link href="/aluno/erros">Caderno de erros</Link> ou faça um <Link href="/aluno/treino">treino inteligente</Link>, montado com o que você mais erra.</p></div>
     </>
   );
 }

@@ -5,7 +5,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 import { supabaseBrowser } from '@/lib/supabase/client';
-import { iniciais } from '@/lib/tipos';
+import { iniciais, type Papel } from '@/lib/tipos';
+import { Tutorial } from './Tutorial';
+import { concluirTutorial } from '@/lib/acoes/tutorial';
 import { useFoco, mmss } from '@/lib/foco';
 import { definirContraste, definirFonte, lerContraste, lerFonte, ROTULO_FONTE, type Fonte } from '@/lib/acessibilidade';
 
@@ -36,7 +38,10 @@ function FocoTopo() {
   );
 }
 
-export function Shell({ menu, extra, nome, papel, children }: { menu: ItemMenu[]; extra?: ItemMenu[]; nome: string; papel: string; children: ReactNode }) {
+export function Shell({ menu, extra, nome, papel, tutorial, children }: { menu: ItemMenu[]; extra?: ItemMenu[]; nome: string; papel: string; tutorial?: { papel: Papel; visto: boolean }; children: ReactNode }) {
+  const [tutAberto, setTutAberto] = useState(!!tutorial && !tutorial.visto);
+  const [tutRegistrado, setTutRegistrado] = useState(!!tutorial?.visto);
+  const fecharTutorial = () => { setTutAberto(false); if (!tutRegistrado) { setTutRegistrado(true); concluirTutorial(); } };
   const path = usePathname(); const router = useRouter(); const [aberto, setAberto] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null); const avRef = useRef<HTMLButtonElement>(null);
   const [fonte, setFonte] = useState<Fonte>('n'); const [alto, setAlto] = useState(false);
@@ -83,6 +88,7 @@ export function Shell({ menu, extra, nome, papel, children }: { menu: ItemMenu[]
               <div className="who"><b>{nome}</b><small>{papel}</small></div>
               {(extra ?? []).map(m => <Link key={m.href} href={m.href} className="nv"><Icon n={m.icon} /><span>{m.label}</span></Link>)}
               <Link href="/conta" className="nv"><Icon n="user" /><span>Minha conta</span></Link>
+              {tutorial && <button className="nv" onClick={() => { setAberto(false); setTutAberto(true); }}><Icon n="compass" /><span>Ver o guia de uso</span></button>}
               <button className="nv" onClick={alternarTema}><Icon n="sun" /><span>Alternar tema claro e escuro</span></button>
               <div className="ac-row" role="group" aria-label="Tamanho da letra">
                 <span>Tamanho da letra</span>
@@ -106,6 +112,7 @@ export function Shell({ menu, extra, nome, papel, children }: { menu: ItemMenu[]
           </Link>
         ))}
       </nav>
+      {tutorial && tutAberto && <Tutorial papel={tutorial.papel} onFechar={fecharTutorial} />}
     </div>
   );
 }

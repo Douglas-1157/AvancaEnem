@@ -39,6 +39,10 @@ def n_rows(nome, user, sql, esperado):
 def val(nome, user, sql, esperado):
     rows, err = psql(sql, user)
     check(nome, err is None and rows == [str(esperado)], f'esperava {esperado!r}, veio {rows} {err or ""}')
+def vult(nome, user, sql, esperado):
+    """Como val(), mas confere só a ÚLTIMA linha (para sequências de comandos na mesma transação)."""
+    rows, err = psql(sql, user)
+    check(nome, err is None and bool(rows) and rows[-1] == str(esperado), f'esperava {esperado!r}, veio {rows[-1:]} {err or ""}')
 def nega(nome, user, sql, padrao=None):
     """Precisa dar erro (permissão/RLS/exceção)."""
     rows, err = psql(sql, user)
@@ -267,7 +271,7 @@ nega('data de prova absurda é recusada', 'aluno1', f"insert into plano_estudos(
 nega('aluno pendente não cria plano', 'pend', f"insert into plano_estudos(aluno_id) values ('{U['pend']}')")
 igual_depois('plano de um aluno é invisível para outro', None, f"insert into plano_estudos(aluno_id) values ('{U['aluno1']}'); set local role authenticated; select set_config('request.jwt.claims','{{\"sub\":\"{U['aluno2']}\",\"role\":\"authenticated\"}}',true)", "select 0", 0)
 igual_depois('prova que já passou não impede trocar as horas', None, f"insert into plano_estudos(aluno_id,data_prova) values ('{U['aluno1']}', current_date) on conflict (aluno_id) do update set data_prova=excluded.data_prova; alter table plano_estudos disable trigger proteger_plano; update plano_estudos set data_prova = current_date - 40 where aluno_id='{U['aluno1']}'; alter table plano_estudos enable trigger proteger_plano; update plano_estudos set horas_semana = 12 where aluno_id='{U['aluno1']}'", f"select horas_semana from plano_estudos where aluno_id='{U['aluno1']}'", 12)
-val('anônimo não lê planos', 'anon', "select count(*) from plano_estudos", 0)
+nega('anônimo não lê planos', 'anon', "select count(*) from plano_estudos")
 
 print('\n== Desempenho (0026): alunos_visiveis() tem de dar o mesmo resultado que pode_ver_aluno() (para perfis que existem; todas as tabelas ligam o aluno a profiles por chave estrangeira)')
 for u in ['aluno1', 'aluno2', 'alunoB', 'pend', 'prof1', 'prof2', 'profX', 'gestao']:
@@ -298,6 +302,48 @@ val('aluno não recebe alertas', 'aluno1', "select alertas_equipe() is null", 't
 val('cadastro pendente não recebe alertas', 'pend', "select alertas_equipe() is null", 't')
 nega('anônimo não executa alertas_equipe', 'anon', "select alertas_equipe()")
 val('sem 5 respostas não há questão difícil', 'gestao', "select jsonb_array_length(alertas_equipe()->'questoes_dificeis')", '0')
+
+print('\n== Treino inteligente (0029)')
+Q3 = '30000000-0000-0000-0000-000000000003'
+LIVRE = f"reset role; insert into questoes(id,disciplina_id,enunciado,alternativas,correta) values ('{Q3}','70000000-0000-0000-0000-000000000001','Q3 livre?','[\"a\",\"b\",\"c\"]',2); set local role authenticated;"
+SID = "set_config('t.sid', (iniciar_treino_inteligente()->>'sessao'), true)"
+val('aluno monta treino só com o que errou (Q2); Q1 acertada hoje não volta', 'aluno1', "select jsonb_array_length(iniciar_treino_inteligente()->'questoes')", 1)
+val('o treino não vem com gabarito antes de responder', 'aluno1', "select jsonb_typeof(iniciar_treino_inteligente()->'questoes'->0->'resultado') = 'null' and not (iniciar_treino_inteligente()->'questoes'->0 ? 'correta')", 't')
+val('questão do banco livre entra no treino', 'aluno1', LIVRE + " select jsonb_array_length(iniciar_treino_inteligente()->'questoes')", 2)
+nega('quem não entregou simulado nenhum não tem questão liberada (sem vazar prova)', 'alunoB', "select iniciar_treino_inteligente()", 'simulado')
+val('questão de simulado ainda não feito nunca aparece', 'alunoB', LIVRE + " select (iniciar_treino_inteligente()->'questoes'->0->>'id')", Q3)
+vult('responder errado devolve correta=false', 'aluno1', f"select {SID}; select (responder_treino(current_setting('t.sid')::uuid, '{Q2}', 1::smallint))->>'correta'", 'false')
+nega('não dá para responder a mesma questão duas vezes', 'aluno1', f"select {SID}; select responder_treino(current_setting('t.sid')::uuid, '{Q2}', 0::smallint); select responder_treino(current_setting('t.sid')::uuid, '{Q2}', 0::smallint)", 'já respondeu')
+nega('questão fora do treino é recusada', 'aluno1', f"select {SID}; select responder_treino(current_setting('t.sid')::uuid, '{Q1}', 1::smallint)", 'não faz parte')
+nega('alternativa inexistente é recusada', 'aluno1', f"select {SID}; select responder_treino(current_setting('t.sid')::uuid, '{Q2}', 5::smallint)", 'inválida')
+vult('acertar e finalizar dá 25 XP', 'aluno1', f"select {SID}; select responder_treino(current_setting('t.sid')::uuid, '{Q2}', 0::smallint)->>'correta'; select finalizar_treino(current_setting('t.sid')::uuid)->>'xp'", 25)
+vult('finalizar de novo não dá XP de novo', 'aluno1', f"select {SID}; select responder_treino(current_setting('t.sid')::uuid, '{Q2}', 0::smallint); select finalizar_treino(current_setting('t.sid')::uuid); select finalizar_treino(current_setting('t.sid')::uuid)->>'xp'", 0)
+nega('depois de finalizado não responde mais', 'aluno1', f"select {SID}; select finalizar_treino(current_setting('t.sid')::uuid); select responder_treino(current_setting('t.sid')::uuid, '{Q2}', 0::smallint)", 'inválido')
+vult('o que acertou no treino sai da lista de reforço (e o treino seguinte só tem o banco livre)', 'aluno1', LIVRE + f" select {SID}; select responder_treino(current_setting('t.sid')::uuid, '{Q2}', 0::smallint); select finalizar_treino(current_setting('t.sid')::uuid); select jsonb_array_length(iniciar_treino_inteligente()->'questoes')", 1)
+nega('professor não faz treino', 'prof1', "select iniciar_treino_inteligente()", 'alunos')
+nega('anônimo não inicia treino', 'anon', "select iniciar_treino_inteligente()")
+nega('aluno não executa a função interna de escolha', 'aluno1', f"select * from treino_escolher('{U['aluno1']}', 5)")
+nega('aluno não escreve direto no treino', 'aluno1', f"insert into treino_sessoes(aluno_id) values ('{U['aluno1']}')")
+vult('aluno vê o próprio histórico de treinos', 'aluno1', f"select {SID}; select count(*) from treino_sessoes", 1)
+val('outro aluno não vê o treino alheio', 'aluno2', f"reset role; insert into treino_sessoes(aluno_id,total) values ('{U['aluno1']}',1); set local role authenticated; select count(*) from treino_sessoes", 0)
+val('professor da turma vê o treino do aluno', 'prof1', f"reset role; insert into treino_sessoes(aluno_id,total) values ('{U['aluno1']}',1); set local role authenticated; select count(*) from treino_sessoes", 1)
+val('professor de outra turma não vê', 'prof2', f"reset role; insert into treino_sessoes(aluno_id,total) values ('{U['aluno1']}',1); set local role authenticated; select count(*) from treino_sessoes", 0)
+nega('limite de 12 treinos por dia', 'aluno2', "reset role; insert into treino_sessoes(aluno_id,total,finalizada_em) select '" + U['aluno2'] + "', 1, now() from generate_series(1,12); set local role authenticated; select iniciar_treino_inteligente()", 'vários treinos')
+
+print('\n== Endurecimento (0030) e ataques')
+nega('aluno não consegue TRUNCATE em tabela', 'aluno1', "truncate table duvidas")
+nega('anônimo não escreve em perfis', 'anon', "update profiles set nome='x'")
+nega('anônimo não insere em dúvidas', 'anon', f"insert into duvidas(aluno_id) values ('{U['aluno1']}')")
+val('anônimo ainda vê a lista de turmas (cadastro)', 'anon', "select count(*)>0 from turmas", 't')
+nega('link de item com javascript: é recusado', 'prof1', "reset role; insert into modulos(disciplina_id,nome,ordem) select id,'m',1 from disciplinas limit 1; insert into itens(modulo_id,tipo,titulo,url) select id,'video','t','javascript:alert(1)' from modulos order by created_at desc limit 1")
+val('aluno não vira gestão mudando o próprio perfil', 'aluno1', "update profiles set papel='gestao', status='ativo' where id=auth.uid(); select papel from profiles where id=auth.uid()", 'aluno')
+
+print('\n== Tutorial de primeiro acesso (0031)')
+vult('aluno marca o tutorial como visto', 'aluno1', "select marcar_tutorial(1::smallint); select tutorial_versao from profiles where id=auth.uid()", 1)
+vult('versão nunca desce', 'aluno1', "select marcar_tutorial(3::smallint); select marcar_tutorial(1::smallint); select tutorial_versao from profiles where id=auth.uid()", 3)
+vult('versão absurda é ignorada', 'aluno1', "select marcar_tutorial(9999::smallint); select marcar_tutorial(-5::smallint); select tutorial_versao from profiles where id=auth.uid()", 0)
+val('marcar não mexe no perfil de outra pessoa', 'aluno2', "select marcar_tutorial(2::smallint); reset role; select tutorial_versao from profiles where id='" + U['aluno1'] + "'", 0)
+nega('anônimo não marca tutorial', 'anon', "select marcar_tutorial(1::smallint)")
 
 print('\n== Storage (apostilas e imagens)')
 val('aluno lê apostila da própria turma', 'aluno1', "select count(*) from storage.objects where name='apostilas/a.pdf'", 1)

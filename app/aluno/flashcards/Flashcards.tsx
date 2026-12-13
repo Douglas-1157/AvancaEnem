@@ -131,7 +131,7 @@ export function Flashcards({ cartoes, hoje }: { cartoes: Cartao[]; hoje: string 
     );
   }
 
-  const fala = devidos.length ? `Tem ${devidos.length} ${devidos.length === 1 ? 'cartão' : 'cartões'} esperando por você. Bora?` : cartoes.length ? 'Tudo em dia por hoje! Você pode estudar todos mesmo assim.' : 'Crie seu primeiro cartão e eu te ajudo a decorar.';
+  const fala = devidos.length ? `Tem ${devidos.length} ${devidos.length === 1 ? 'cartão' : 'cartões'} esperando por você. Bora?` : cartoes.length ? 'Tudo em dia por hoje! Você pode estudar todos mesmo assim.' : 'Crie seu primeiro cartão. Revisar um pouco todo dia fixa o conteúdo.';
   return (
     <div className="split">
       <div className="stack">

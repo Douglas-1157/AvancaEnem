@@ -170,3 +170,34 @@ export async function salvarPlano(dataProva: string, horas: number, dias: number
   revalidatePath('/aluno/plano');
   return { ok: true };
 }
+
+// ---- Treino inteligente (migração 0029) ----
+export type TreinoQ = {
+  id: string; ordem: number; enunciado: string; alternativas: string[]; competencia: string | null; imagem_url: string | null; marcada: number | null;
+  resultado: null | { correta: boolean; gabarito: number; comentario: string | null; comentario_imagem_url: string | null };
+};
+export type TreinoSessao = { sessao: string; total: number; respondidas: number; foco: { nome: string; qtd: number }[]; questoes: TreinoQ[] };
+const SEM_TREINO = 'O treino inteligente ainda não está disponível. Avise a coordenação.';
+const msgTreino = (e: { message: string }) => (/could not find the function|schema cache|treino_/i.test(e.message) ? SEM_TREINO : limpar(e.message));
+
+export async function iniciarTreino(qtd = 10): Promise<R & { sessao?: TreinoSessao }> {
+  const db = await supabaseServer();
+  const { data, error } = await db.rpc('iniciar_treino_inteligente', { p_qtd: Math.max(5, Math.min(20, Math.round(qtd) || 10)) });
+  if (error) return { ok: false, erro: msgTreino(error) };
+  if (!data || !Array.isArray((data as any).questoes)) return { ok: false, erro: 'Não foi possível montar o treino agora. Tente de novo.' };
+  return { ok: true, sessao: data as TreinoSessao };
+}
+export async function responderTreino(sessao: string, questao: string, marcada: number): Promise<R & { resultado?: NonNullable<TreinoQ['resultado']> }> {
+  const db = await supabaseServer();
+  const { data, error } = await db.rpc('responder_treino', { p_sessao: sessao, p_questao: questao, p_marcada: marcada });
+  if (error) return { ok: false, erro: msgTreino(error) };
+  return { ok: true, resultado: data as NonNullable<TreinoQ['resultado']> };
+}
+export async function finalizarTreino(sessao: string): Promise<R & { acertos?: number; respondidas?: number; total?: number; xp?: number }> {
+  const db = await supabaseServer();
+  const { data, error } = await db.rpc('finalizar_treino', { p_sessao: sessao });
+  if (error) return { ok: false, erro: msgTreino(error) };
+  revalidatePath('/aluno', 'layout');
+  const d = (data ?? {}) as any;
+  return { ok: true, acertos: Number(d.acertos) || 0, respondidas: Number(d.respondidas) || 0, total: Number(d.total) || 0, xp: Number(d.xp) || 0 };
+}

@@ -64,22 +64,22 @@ export const CONQUISTAS: Conquista[] = [
 // ---- Mensagem do dia (muda conforme a situação; o texto é o mesmo o dia todo para não "piscar") ----
 export function mensagemDoDia(r: Resumo, hora: number, nome: string, mvp: Mvp): { texto: string } {
   const missoes = missoesDoDia(r);
-  if (r.total === 0) return { texto: `Oi, ${nome}! Cada aula, simulado e redação vira XP. Bora começar?` };
+  if (r.total === 0) return { texto: `Olá, ${nome}! Cada aula, simulado e redação vale XP. Comece por uma aula.` };
   if (mvp?.eu) return { texto: `Você foi o MVP da semana passada! Parabéns, ${nome}.` };
-  if (hora >= 23 || hora < 5) return { texto: 'Já é tarde… descansar também faz parte de aprender. Boa noite!' };
+  if (hora >= 23 || hora < 5) return { texto: 'Já é tarde. Descansar também faz parte de aprender. Boa noite!' };
   if (missoes.every(m => m.atual >= m.meta)) return { texto: 'Missões do dia completas! Muito bem. Amanhã tem mais.' };
   if (r.hoje > 0) {
     return r.sequencia >= 3
       ? { texto: `${r.sequencia} dias seguidos! Isso é constância.` }
-        : { texto: 'Boa! Você já garantiu a sequência de hoje. Que tal mais uma?' };
+        : { texto: 'Sequência de hoje garantida! Que tal mais uma aula?' };
   }
-  if (r.dias_sem_estudar !== null && r.dias_sem_estudar >= 3) return { texto: `Sentimos sua falta, ${nome}… Volta com uma aula rapidinha?` };
+  if (r.dias_sem_estudar !== null && r.dias_sem_estudar >= 3) return { texto: `${nome}, faz ${r.dias_sem_estudar} dias sem estudar. Uma aula rápida já retoma o ritmo.` };
   if (r.sequencia > 0) {
     return hora >= 18
-      ? { texto: `Ei… sua sequência de ${r.sequencia} ${r.sequencia > 1 ? 'dias' : 'dia'} acaba hoje. Uma aula já salva ela!` }
+      ? { texto: `Sua sequência de ${r.sequencia} ${r.sequencia > 1 ? 'dias' : 'dia'} termina hoje. Uma aula já a mantém!` }
         : { texto: `Bom dia! Sua sequência de ${r.sequencia} ${r.sequencia > 1 ? 'dias' : 'dia'} depende de você hoje.` };
   }
-  return { texto: `Bora, ${nome}? Uma aula já começa sua sequência.` };
+  return { texto: `${nome}, uma aula já começa sua sequência.` };
 }
 
 export const diaBrasilia = () => new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);

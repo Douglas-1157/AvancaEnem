@@ -14,12 +14,13 @@ export function menuDe(papel: Papel, pendentes = { duvidas: 0, redacoes: 0, cada
         { href: '/aluno/plano', label: 'Plano de estudos', icon: 'route', mobile: false },
         { href: '/aluno/calendario', label: 'Calendário', icon: 'cal', mobile: false },
         { href: '/aluno/desempenho', label: 'Meu desempenho', icon: 'exam', mobile: false },
+        { href: '/aluno/treino', label: 'Treino inteligente', icon: 'exam', mobile: false },
         { href: '/aluno/erros', label: 'Erros', icon: 'flag', mobile: false },
         { href: '/aluno/flashcards', label: 'Flashcards', icon: 'file', mobile: false },
         { href: '/aluno/biblioteca', label: 'Biblioteca', icon: 'book', mobile: false },
         { href: '/aluno/foco', label: 'Foco', icon: 'timer', mobile: false },
       ],
-      extra: [{ href: '/aluno/jornada', label: 'Minha jornada', icon: 'star' }, { href: '/aluno/plano', label: 'Plano de estudos', icon: 'route' }, { href: '/aluno/calendario', label: 'Calendário', icon: 'cal' }, { href: '/aluno/desempenho', label: 'Meu desempenho', icon: 'exam' }, { href: '/aluno/erros', label: 'Caderno de erros', icon: 'flag' }, { href: '/aluno/flashcards', label: 'Flashcards', icon: 'file' }, { href: '/aluno/biblioteca', label: 'Biblioteca', icon: 'book' }, { href: '/aluno/foco', label: 'Bloco de foco', icon: 'timer' }],
+      extra: [{ href: '/aluno/jornada', label: 'Minha jornada', icon: 'star' }, { href: '/aluno/plano', label: 'Plano de estudos', icon: 'route' }, { href: '/aluno/calendario', label: 'Calendário', icon: 'cal' }, { href: '/aluno/desempenho', label: 'Meu desempenho', icon: 'exam' }, { href: '/aluno/treino', label: 'Treino inteligente', icon: 'exam' }, { href: '/aluno/erros', label: 'Caderno de erros', icon: 'flag' }, { href: '/aluno/flashcards', label: 'Flashcards', icon: 'file' }, { href: '/aluno/biblioteca', label: 'Biblioteca', icon: 'book' }, { href: '/aluno/foco', label: 'Bloco de foco', icon: 'timer' }],
     };
   }
   const equipe: ItemMenu[] = [

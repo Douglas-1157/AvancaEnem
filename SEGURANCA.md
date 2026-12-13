@@ -45,7 +45,8 @@ Os alunos são menores de idade: na dúvida, a regra é mostrar menos dados e da
 - [ ] *Rate Limits*: conferir limites de login, cadastro e e-mails (os padrões são razoáveis; reduza se houver abuso).
 - [ ] *Sessions*: tempo máximo de sessão (ex.: 7 dias) e *inactivity timeout*, se o plano permitir.
 - [ ] *Email*: ligar **Secure email change** e **Confirm email**.
-- [ ] Rodar as migrações **0016 a 0028**, uma por vez, em ordem.
+- [ ] Rodar as migrações **0016 a 0029**, uma por vez, em ordem. (A 0026 exige que a 0008 já esteja aplicada: se der "function pode_turma does not exist", rode antes o `supabase/0008b_funcoes_escopo.sql`.)
+- [ ] Treino inteligente (0029): só entram questões de simulados que o aluno já entregou e do banco que não está em nenhum simulado. Questão rascunho cadastrada no banco e ainda fora de simulado pode aparecer no treino; monte o simulado antes de cadastrar as questões, ou mantenha o rascunho fora do banco.
 
 **CAPTCHA (Cloudflare Turnstile)** — o código já está pronto, falta a chave. **Siga esta ordem** para não travar o login:
 1. Crie um site Turnstile (gratuito) em dash.cloudflare.com → Turnstile, com os domínios do site. Guarde *Site key* e *Secret key*.
@@ -87,3 +88,11 @@ conseguem (ou não) fazer. **Rode de novo sempre que criar ou alterar uma migra�
 2. Supabase → *Authentication → Users*: desconecte todos os usuários ou redefina as senhas das contas suspeitas.
 3. Consulte o *Registro de atividades* da gestão para ver o que foi feito e por quem.
 4. Avise a direção da escola: dados de alunos menores podem exigir comunicação (LGPD).
+
+## Endurecimento 0030 (dezembro/2026)
+- Ninguém (visitante ou aluno) tem mais TRUNCATE/REFERENCES/TRIGGER nas tabelas; visitante só lê a lista de turmas.
+- Link de item de conteúdo só aceita http(s) (também no banco). Nome ≤120 e matrícula ≤40 no cadastro.
+- /api/ping limitado a 1 consulta/minuto; /api/enem com timeout de 20 s.
+
+## Tutorial de primeiro acesso (migration 0031)
+- Coluna `profiles.tutorial_versao` + função `marcar_tutorial` (só altera a própria linha, só sobe, aceita 1–100, anônimo sem acesso). Sem a migration, o app simplesmente não mostra o tutorial.
