@@ -96,3 +96,18 @@ conseguem (ou não) fazer. **Rode de novo sempre que criar ou alterar uma migra�
 
 ## Tutorial de primeiro acesso (migration 0031)
 - Coluna `profiles.tutorial_versao` + função `marcar_tutorial` (só altera a própria linha, só sobe, aceita 1–100, anônimo sem acesso). Sem a migration, o app simplesmente não mostra o tutorial.
+
+## Menu e relatórios (dezembro/2026)
+- Menu lateral agrupado por seções (aluno, professor, gestão) e botão “Mais” no celular. Só muda a navegação: quem pode ver cada página continua sendo decidido no servidor e no banco.
+- Exportações da gestão agora saem em PDF (padrão) ou planilha (`/api/exportar?tipo=...&formato=pdf|csv`). Continua só para a gestão, com registro na auditoria. O PDF é gerado no servidor com `pdf-lib` (sem arquivos externos); caracteres fora do alfabeto latino viram “?”.
+- `npm audit`: restam avisos do PostCSS embutido no Next (só afeta o processo de build com CSS de terceiros, que o projeto não usa). A correção exige Next 16 (mudança grande); fica para uma atualização planejada.
+
+## Privacidade e LGPD (dezembro/2026)
+- `/api/meus-dados`: cada pessoa baixa uma cópia dos próprios dados (JSON), só com login e só das próprias linhas (RLS). Botão em Minha conta → Seus dados.
+- Política de privacidade ganhou a seção de cookies (só essenciais, sem rastreamento de terceiros); termos ganharam direitos autorais e custos. Versão dos termos: 2026-12-13.
+- Pendências que dependem da escola: definir o e-mail de contato (`NEXT_PUBLIC_CONTATO_EMAIL` na Vercel), indicar quem é o encarregado de dados (LGPD art. 41) e revisar com a secretaria/jurídico a base legal para tratar dados de menores (LGPD art. 14).
+
+## Ficha PDF e avisos por e-mail (migration 0032)
+- `/api/ficha?aluno=|turma=`: só professor/gestão ativos; os dados vêm pelo banco com RLS (professor só vê alunos das suas turmas), id validado como UUID, máximo 80 alunos por arquivo, sem cache. Ação registrada na auditoria (a função só grava quando quem pede é da gestão).
+- Aviso ao aluno sumido: vem **desligado**. Gestão liga em Gestão → início → “Avisos por e-mail”. Regras no banco: 1 aviso por aluno a cada N dias, para após 3 avisos sem estudo no meio, aluno desliga em Minha conta. E-mail só vai para endereço confirmado e não traz nota nenhuma.
+- `/api/cron/avisos` roda 1x/dia (vercel.json, 11h UTC = 8h em Brasília). Exige `CRON_SECRET` (16+ caracteres) na Vercel; sem ele responde 503, com segredo errado 401 (comparação em tempo constante). A seleção `alunos_para_aviso` só executa com a chave de serviço (nem a gestão logada chama). O aviso é gravado antes do envio para duas execuções simultâneas não repetirem.

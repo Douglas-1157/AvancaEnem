@@ -1,20 +1,25 @@
+import { Icon } from '@/components/Icon';
 import Link from 'next/link';
 import { exigirPerfil } from '@/lib/sessao';
 import { riscoDe } from '@/lib/risco';
 import { Pb, fmtMin, saudacao, primeiroNome } from '@/components/ui';
-import { Boas, Sugs, Atalhos } from '@/components/Painel';
+import { Boas, Sugs } from '@/components/Painel';
+import { Form } from '@/components/Form';
+import { salvarConfigAvisos } from '@/lib/acoes/avisos';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Escola() {
   const { perfil, db } = await exigirPerfil('gestao');
-  const [{ data: turmas }, { data: alunos }, { count: pend }, { count: prof }, { count: nRed }, { count: nDuv }] = await Promise.all([
+  const [{ data: turmas }, { data: alunos }, { count: pend }, { count: prof }, { count: nRed }, { count: nDuv }, { data: cfgAv }, { count: nAv }] = await Promise.all([
     db.from('turmas').select('id,nome,turno').order('nome'),
     db.from('painel_alunos').select('*'),
     db.from('profiles').select('id', { count: 'exact', head: true }).eq('status', 'pendente'),
     db.from('profiles').select('id', { count: 'exact', head: true }).eq('papel', 'professor').eq('status', 'ativo'),
     db.from('redacoes').select('id', { count: 'exact', head: true }).eq('status', 'enviada'),
     db.from('duvidas').select('id', { count: 'exact', head: true }).eq('status', 'pendente'),
+    db.from('config_avisos').select('ativo,dias_sem_estudar,intervalo_dias').eq('id', true).maybeSingle(),
+    db.from('avisos_enviados').select('id', { count: 'exact', head: true }).gte('enviado_em', new Date(Date.now() - 7 * 86400000).toISOString()),
   ]);
   const com = (alunos ?? []).map(a => ({ ...a, r: riscoDe(a.ultimo_estudo, a.min_semana, a.meta_semanal_min) }));
   const med = com.length ? Math.round(com.reduce((s, a) => s + a.min_semana, 0) / com.length) : 0;
@@ -31,14 +36,6 @@ export default async function Escola() {
         { href: '/gestao/cadastros', cls: 's1', ic: 'school', rot: 'Cadastros', tit: np ? `${np} esperando aprovação` : 'Nenhum cadastro pendente', meta: 'Aprove alunos e professores' },
         { href: '/gestao/turmas?aba=acomp', cls: 's2', ic: 'users', rot: 'Acompanhamento', tit: risco ? `${risco} aluno${risco > 1 ? 's' : ''} em risco` : 'Todos os alunos no ritmo', meta: 'Veja quem parou de estudar' },
         { href: '/professor/redacoes', cls: 's3', ic: 'file', rot: 'Correções', tit: nr + nd ? `${nr} redaç${nr === 1 ? 'ão' : 'ões'} e ${nd} dúvida${nd === 1 ? '' : 's'}` : 'Sem pendências de professores', meta: 'Fila da equipe pedagógica' },
-      ]} />
-      <Atalhos titulo="Gerenciar" itens={[
-        { href: '/gestao/cadastros', ic: 'school', t: 'Cadastros', d: 'Alunos e professores', n: np },
-        { href: '/gestao/turmas', ic: 'users', t: 'Turmas', d: 'Alunos, turmas e equipe' },
-        { href: '/professor/conteudo', ic: 'folder', t: 'Conteúdo', d: 'Aulas e apostilas' },
-        { href: '/professor/banco', ic: 'bank', t: 'Questões', d: 'Banco de questões' },
-        { href: '/professor/redacoes', ic: 'file', t: 'Redações', d: 'Correções', n: nr },
-        { href: '/professor/duvidas', ic: 'chat', t: 'Dúvidas', d: 'Perguntas dos alunos', n: nd },
       ]} />
       <div className="cols">
         <div className="stack">
@@ -57,12 +54,35 @@ export default async function Escola() {
             )}
           </div>
           <div className="card foco-c"><h2 className="h2">Acompanhar turmas</h2><p className="sub" style={{ margin: '6px 0 12px' }}>Veja alunos em risco e o desempenho de cada um.</p><Link className="btn block" href="/gestao/turmas?aba=acomp">Abrir acompanhamento</Link></div>
-          <div className="card"><h2 className="h2">Exportar dados</h2><p className="sub" style={{ margin: '6px 0 12px' }}>Planilhas em CSV para abrir no Excel. Contêm dados pessoais dos alunos: guarde com cuidado.</p>
-            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-              <a className="btn sm" href="/api/exportar?tipo=alunos" download>Alunos e desempenho</a>
-              <a className="btn sm" href="/api/exportar?tipo=simulados" download>Simulados feitos</a>
-              <a className="btn sm" href="/api/exportar?tipo=estudo" download>Tempo de estudo (120 dias)</a>
-            </div></div>
+          <div className="card" id="avisos">
+            <h2 className="h2">Avisos por e-mail</h2>
+            <p className="sub" style={{ margin: '4px 0 12px' }}>Manda um lembrete curto ao aluno que parou de estudar (sem notas, só um convite). Cada aluno pode desligar na própria conta, e paramos depois de 3 avisos sem resposta.</p>
+            <Form action={salvarConfigAvisos} botao="Salvar avisos">
+              <label className="full sub" style={{ fontSize: 14, display: 'flex', gap: 10, alignItems: 'center' }}><input type="checkbox" name="ativo" defaultChecked={!!cfgAv?.ativo} style={{ width: 20, height: 20 }} /><b>Enviar avisos automáticos</b></label>
+              <div className="field"><label htmlFor="av-d">Avisar após quantos dias sem estudar</label><input id="av-d" name="dias" type="number" className="inp" min={3} max={30} defaultValue={cfgAv?.dias_sem_estudar ?? 7} required /></div>
+              <div className="field"><label htmlFor="av-i">No mínimo quantos dias entre dois avisos</label><input id="av-i" name="intervalo" type="number" className="inp" min={3} max={60} defaultValue={cfgAv?.intervalo_dias ?? 7} required /></div>
+            </Form>
+            <p className="exp-av"><Icon n="lock" s={14} /> {cfgAv?.ativo ? `Ligado. ${nAv ?? 0} aviso${nAv === 1 ? '' : 's'} nos últimos 7 dias.` : 'Desligado. Nada é enviado enquanto estiver assim.'}</p>
+          </div>
+          <div className="card exp">
+            <div className="exp-h"><span className="exp-ic"><Icon n="file" s={20} /></span><div><h2 className="h2">Relatórios e exportações</h2><p className="sub">Baixe em PDF para ler e imprimir, ou em planilha para trabalhar no Excel.</p></div></div>
+            <ul className="exp-l">
+              {([
+                ['alunos', 'Alunos e desempenho', 'Estudo na semana, média nos simulados e situação de cada aluno.'],
+                ['simulados', 'Simulados feitos', 'Notas e acertos das entregas mais recentes.'],
+                ['estudo', 'Tempo de estudo', 'Horas estudadas por aluno nos últimos 120 dias.'],
+              ] as const).map(([t, nome, desc]) => (
+                <li key={t} className="exp-i">
+                  <div className="exp-t"><b>{nome}</b><span>{desc}</span></div>
+                  <div className="exp-b">
+                    <a className="btn sm pri" href={`/api/exportar?tipo=${t}&formato=pdf`} download aria-label={`Baixar ${nome} em PDF`}>PDF</a>
+                    <a className="btn sm" href={`/api/exportar?tipo=${t}&formato=csv`} download aria-label={`Baixar ${nome} em planilha`}>Planilha</a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="exp-av"><Icon n="lock" s={14} /> Contêm dados pessoais dos alunos. Guarde com cuidado.</p>
+          </div>
         </div>
       </div>
     </>

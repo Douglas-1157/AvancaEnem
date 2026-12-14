@@ -3,20 +3,18 @@ import { turmasVisiveis } from '@/lib/escopo';
 import { fmtMin, saudacao, primeiroNome } from '@/components/ui';
 import { Acompanhar, resumo } from '@/components/Acompanhar';
 import { qs, normalizarSP } from '@/lib/consulta';
-import { Boas, Sugs, Atalhos } from '@/components/Painel';
+import { Boas, Sugs } from '@/components/Painel';
 
 export const dynamic = 'force-dynamic';
 
 export default async function PainelTurmas({ searchParams }: { searchParams: Promise<{ turma?: string; f?: string; q?: string; p?: string }> }) {
   const sp = normalizarSP(await searchParams);
   const { perfil, db } = await exigirPerfil();
-  const [{ data: turmas }, { data: alunos }, { count: nRed }, { count: nDuv }, { count: nItens }, { count: nQ }] = await Promise.all([
+  const [{ data: turmas }, { data: alunos }, { count: nRed }, { count: nDuv }] = await Promise.all([
     turmasVisiveis(db, perfil),
     db.from('painel_alunos').select('*'),
     db.from('redacoes').select('id', { count: 'exact', head: true }).eq('status', 'enviada'),
     db.from('duvidas').select('id', { count: 'exact', head: true }).eq('status', 'pendente'),
-    db.from('itens').select('id', { count: 'exact', head: true }).eq('publicado', true),
-    db.from('questoes').select('id', { count: 'exact', head: true }),
   ]);
   const { lista, med, cont } = resumo(alunos, sp.turma);
   const nr = nRed ?? 0, nd = nDuv ?? 0;
@@ -29,12 +27,6 @@ export default async function PainelTurmas({ searchParams }: { searchParams: Pro
         { href: '/professor/redacoes', cls: 's1', ic: 'file', rot: 'Redações', tit: nr ? `${nr} para corrigir` : 'Nenhuma para corrigir', meta: 'Corrija por competência' },
         { href: '/professor/duvidas', cls: 's2', ic: 'chat', rot: 'Dúvidas', tit: nd ? `${nd} sem resposta` : 'Sem dúvidas abertas', meta: 'Responda direto da fila' },
         { href: qs({ turma: sp.turma, f: 'bad' }), cls: 's3', ic: 'users', rot: 'Alunos em risco', tit: cont('bad') ? `${cont('bad')} aluno${cont('bad') > 1 ? 's' : ''} sem estudar` : 'Todos no ritmo', meta: 'Veja quem parou de estudar' },
-      ]} />
-      <Atalhos titulo="Suas ferramentas" itens={[
-        { href: '/professor/conteudo', ic: 'folder', t: 'Conteúdo', d: `${nItens ?? 0} publicado${nItens === 1 ? '' : 's'}` },
-        { href: '/professor/banco', ic: 'bank', t: 'Questões', d: `${nQ ?? 0} no banco` },
-        { href: '/professor/redacoes', ic: 'file', t: 'Redações', d: 'Corrigir e comentar', n: nr },
-        { href: '/professor/duvidas', ic: 'chat', t: 'Dúvidas', d: 'Responder alunos', n: nd },
       ]} />
       <Acompanhar alunos={alunos} turmas={turmas} sp={sp} base="/professor" />
     </>

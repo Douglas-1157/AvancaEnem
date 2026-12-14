@@ -29,6 +29,12 @@ export default function Termos() {
       <h2>Conteúdo da plataforma</h2>
       <p>Aulas, apostilas, questões e materiais são publicados pelos professores e pela gestão e servem apenas para uso de estudo dentro da plataforma. Não copie nem redistribua esse conteúdo sem autorização. Os textos que você escreve continuam sendo seus, e você permite que a escola os use para correção e acompanhamento.</p>
 
+      <h2>Materiais e direitos autorais</h2>
+      <p>Os professores e a gestão publicam aulas, apostilas e questões e são responsáveis por ter o direito de usá-los. As provas do ENEM são do Inep e são disponibilizadas publicamente por ele. Não copie, venda nem divulgue os materiais fora da escola. Se você achar algum conteúdo que não deveria estar aqui, avise a coordenação para que ele seja revisado ou retirado.</p>
+
+      <h2>Custos</h2>
+      <p>A plataforma é oferecida pela escola aos seus estudantes e não cobra nada deles. Por isso não há pagamentos nem reembolsos.</p>
+
       <h2>Medidas da escola</h2>
       <p>A gestão pode suspender ou excluir contas que descumpram estes termos ou as regras da escola. Quando uma conta é excluída, o histórico dela é apagado.</p>
 

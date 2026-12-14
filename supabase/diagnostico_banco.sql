@@ -1,8 +1,14 @@
--- Diagnóstico (só leitura): lista o que FALTA no banco em relação às migrações 0001 a 0031.
+-- Diagnóstico (só leitura): lista o que FALTA no banco em relação às migrações 0001 a 0032.
 -- Rode no SQL Editor e me mande o resultado. Se voltar vazio, não falta nada.
 with esperado(tipo, nome) as (values
   ('função','alertas_equipe'),
   ('função','marcar_tutorial'),
+  ('função','salvar_config_avisos'),
+  ('função','definir_avisos_email'),
+  ('função','alunos_para_aviso'),
+  ('tabela','config_avisos'),
+  ('tabela','avisos_enviados'),
+  ('coluna','profiles.avisos_email'),
   ('função','iniciar_treino_inteligente'),
   ('função','responder_treino'),
   ('função','finalizar_treino'),
@@ -82,4 +88,5 @@ select e.tipo, e.nome as faltando
   from esperado e
  where (e.tipo = 'função' and not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = e.nome))
     or (e.tipo = 'tabela' and not exists (select 1 from pg_tables t where t.schemaname = 'public' and t.tablename = e.nome))
+    or (e.tipo = 'coluna' and not exists (select 1 from information_schema.columns c where c.table_schema = 'public' and c.table_name || '.' || c.column_name = e.nome))
  order by 1, 2;

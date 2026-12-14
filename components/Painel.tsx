@@ -1,30 +1,38 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Icon } from './Icon';
-import { iniciais } from '@/lib/tipos';
 
 // Blocos do painel (usados na tela inicial do professor e da gestão)
-export function Boas({ nome, saudacao, titulo, chips, info, acao }: {
-  nome: string; saudacao: string; titulo: string; chips: ReactNode; info: [string, ReactNode][]; acao?: ReactNode;
+const iconeDe = (l: string) => (/professor/i.test(l) ? 'school' : /aluno/i.test(l) ? 'users' : /estudo|tempo/i.test(l) ? 'timer' : /risco/i.test(l) ? 'flag' : /pend/i.test(l) ? 'bell' : 'star');
+
+// Cabeçalho das telas iniciais da equipe: saudação, título, selos e números em destaque
+export function Boas({ saudacao, titulo, chips, info, acao }: {
+  nome?: string; saudacao: string; titulo: string; chips: ReactNode; info: [string, ReactNode][]; acao?: ReactNode;
 }) {
   return (
-    <section className="wel">
-      <div className="wel-id">
-        <span className="wel-av">{iniciais(nome)}</span>
-        <div><p className="eyebrow">{saudacao}</p><h1 className="h1">{titulo}</h1><div className="chips2">{chips}</div></div>
-        {acao}
-      </div>
-      <div className="info4">{info.map(([l, v]) => <div key={l}><small>{l}</small><b>{v}</b></div>)}</div>
-    </section>
+    <>
+      <header className="hj-top">
+        <div><p className="eyebrow">{saudacao}</p><h1 className="h1">{titulo}</h1></div>
+        <div className="chips2">{chips}{acao}</div>
+      </header>
+      <div className="hj-kpis auto">{info.map(([l, v]) => (
+        <div key={l} className="hj-kpi"><span className="hj-kpi-ic"><Icon n={iconeDe(l)} s={18} /></span><div><small>{l}</small><b>{v}</b></div></div>
+      ))}</div>
+    </>
   );
 }
-export type SugItem = { href: string; cls: 's1' | 's2' | 's3'; ic: string; rot: string; tit: string; meta: string };
+export type SugItem = { href: string; cls?: 's1' | 's2' | 's3'; ic: string; rot: string; tit: string; meta: string };
+// Lista do que precisa de atenção agora: uma linha por assunto, com seta
 export const Sugs = ({ itens, titulo }: { itens: SugItem[]; titulo: string }) => (
-  <section><h2 className="h2 sec">{titulo}</h2>
-    <div className="sugs">{itens.map(s => (
-      <Link key={s.href + s.rot} href={s.href} className={`sug ${s.cls}`}>
-        <span className="sug-ic"><Icon n={s.ic} s={20} /></span><small>{s.rot}</small><b>{s.tit}</b><span className="sug-m">{s.meta}</span>
-      </Link>))}</div></section>
+  <section className="card" aria-label={titulo}>
+    <h2 className="h2">{titulo}</h2>
+    <div className="hj-pr">{itens.map(s => (
+      <Link key={s.href + s.rot} href={s.href} className="hj-pr-i">
+        <span className="hj-pr-ic"><Icon n={s.ic} s={18} /></span>
+        <span className="hj-pr-t"><b>{s.tit}</b><small>{s.rot} · {s.meta}</small></span>
+        <Icon n="right" s={16} />
+      </Link>))}</div>
+  </section>
 );
 export type Atalho = { href: string; ic: string; t: string; d: string; n?: number };
 export const Atalhos = ({ itens, titulo }: { itens: Atalho[]; titulo: string }) => (

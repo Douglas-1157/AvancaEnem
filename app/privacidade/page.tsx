@@ -18,6 +18,7 @@ export default function Privacidade() {
         <li><b>Estudo:</b> aulas concluídas, tempo de estudo, metas, respostas e notas dos simulados, redações e correções, dúvidas e respostas dos professores.</li>
         <li><b>Segurança dos simulados:</b> durante o simulado, registramos quantas vezes a pessoa saiu da tela e por quanto tempo. Isso é mostrado ao professor como informação, e não é uma punição automática.</li>
         <li><b>Apoios de acessibilidade:</b> a gestão pode registrar tempo extra nos simulados para um aluno. Essa informação é restrita à equipe da escola. As preferências de letra e contraste ficam só no próprio aparelho.</li>
+        <li><b>Avisos por e-mail:</b> se a escola ligar essa função, quem ficar vários dias sem estudar pode receber um lembrete curto no e-mail cadastrado. O aviso não traz notas, e cada aluno pode desligá-lo em “Minha conta”.</li>
         <li><b>Uso técnico:</b> dados mínimos de funcionamento e segurança, como registros de acesso dos serviços de hospedagem.</li>
       </ul>
 
@@ -38,11 +39,14 @@ export default function Privacidade() {
       <h2>Crianças e adolescentes</h2>
       <p>Muitos usuários são menores de 18 anos. Tratamos os dados no melhor interesse do estudante, apenas para a atividade escolar. Responsáveis podem pedir informações sobre os dados do estudante à escola.</p>
 
+      <h2>Cookies e rastreamento</h2>
+      <p>Usamos apenas o que é necessário para a plataforma funcionar: um cookie de sessão para manter você conectado e, no seu navegador, as suas preferências (tema claro ou escuro, tamanho da letra, contraste e configurações do bloco de foco). Não usamos cookies de publicidade, não vendemos dados e não colocamos ferramentas de rastreamento de terceiros (como Google Analytics ou pixels de redes sociais). Os vídeos do YouTube são abertos no modo de privacidade aprimorado.</p>
+
       <h2>Por quanto tempo guardamos</h2>
       <p>Enquanto o aluno ou professor tiver vínculo com a escola e usar a plataforma. Quando uma conta é excluída, o histórico de estudo dela é apagado. A gestão registra um histórico das exclusões (nome, papel, turma e motivo) para controle interno da escola.</p>
 
       <h2>Seus direitos</h2>
-      <p>Você pode pedir à escola: confirmação de que tratamos seus dados, acesso a eles, correção de dados errados, exclusão da conta e informação sobre com quem os dados são compartilhados. Basta procurar a coordenação ou a gestão da escola.</p>
+      <p>Você pode pedir à escola: confirmação de que tratamos seus dados, acesso a eles, correção de dados errados, exclusão da conta e informação sobre com quem os dados são compartilhados. Basta procurar a coordenação ou a gestão da escola. Você também pode baixar uma cópia dos seus dados a qualquer momento em <b>Minha conta → Seus dados</b>.</p>
 
       <h2>Segurança</h2>
       <p>A conexão com o site é protegida (HTTPS), cada perfil só acessa o que precisa, e a gestão só consegue excluir contas informando um motivo. Nenhum sistema é totalmente imune a falhas: se algum problema de segurança afetar seus dados, a escola será avisada.</p>

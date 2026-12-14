@@ -35,7 +35,7 @@ export default async function Aluno({ params }: { params: Promise<{ id: string }
   const r = riscoDe(a.ultimo_estudo, a.min_semana, a.meta_semanal_min);
   return (
     <>
-      <div className="row sb"><Link href={perfil.papel === 'gestao' ? '/gestao/turmas?aba=acomp' : '/professor'} className="btn sm"><Icon n="left" s={14} /> Voltar</Link><Link href={`/professor/relatorio?aluno=${a.id}`} className="btn sm">Relatório (PDF/imagem)</Link></div>
+      <div className="row sb"><Link href={perfil.papel === 'gestao' ? '/gestao/turmas?aba=acomp' : '/professor'} className="btn sm"><Icon n="left" s={14} /> Voltar</Link><span className="row"><a href={`/api/ficha?aluno=${a.id}`} className="btn sm pri" download>Ficha do aluno (PDF)</a><Link href={`/professor/relatorio?aluno=${a.id}`} className="btn sm">Relatório (PDF/imagem)</Link></span></div>
       <div className="row sb"><div className="row"><Av nome={a.nome} /><div><h1 className="h1">{a.nome}</h1><p className="sub">{(turma as any)?.nome ?? 'Sem turma'} · {r.motivo}</p></div></div><span className={`pill ${r.nivel}`}>{r.rotulo}</span></div>
       <div className="facts"><div className="fact"><small>Estudo na semana</small><b>{fmtMin(a.min_semana)}</b></div><div className="fact"><small>Meta semanal</small><b>{fmtMin(a.meta_semanal_min)}</b></div><div className="fact"><small>Média nos simulados</small><b>{a.media ?? '–'}</b></div></div>
       {analise && analise.respondidas > 0 && <><h2 className="h2" style={{ marginTop: 8 }}>Desempenho nas questões · acerto geral {pct(analise.acertos, analise.respondidas)}%</h2><Painel a={analise} /></>}

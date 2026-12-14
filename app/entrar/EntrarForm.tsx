@@ -67,6 +67,7 @@ setEnviado(true);
               {modo === 'criar' && <label className="full row" style={{ gap: 10, alignItems: 'flex-start', fontSize: 14 }} htmlFor="aceite">
                 <input id="aceite" name="aceite" type="checkbox" required style={{ width: 20, height: 20, marginTop: 2, flexShrink: 0 }} />
                 <span>Li e aceito os <Link href="/termos" target="_blank" style={{ textDecoration: 'underline' }}>termos de uso</Link> e a <Link href="/privacidade" target="_blank" style={{ textDecoration: 'underline' }}>política de privacidade</Link>.</span></label>}
+              {modo === 'criar' && <p className="sub full" style={{ fontSize: 13 }}>Se você tem menos de 18 anos, converse com seu responsável sobre o cadastro. A escola trata seus dados só para a atividade escolar.</p>}
               {modo === 'criar' && <p className="note full">Seu cadastro fica pendente até a gestão da escola aprovar. Professores recebem o acesso direto da gestão.</p>}
               <Captcha key={modo} />
               {erro && <p className="erro full" role="alert">{erro}</p>}

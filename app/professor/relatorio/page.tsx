@@ -42,7 +42,7 @@ export default async function Relatorio({ searchParams }: { searchParams: Promis
     const voltar = '/professor/relatorio' + qs({ turma: a.turma_id });
     return (
       <>
-        <div className="row no-print"><Link href={voltar} className="btn sm"><Icon n="left" s={14} /> Relatório da turma</Link></div>
+        <div className="row sb no-print"><Link href={voltar} className="btn sm"><Icon n="left" s={14} /> Relatório da turma</Link><a href={`/api/ficha?aluno=${a.id}`} className="btn sm pri" download>Ficha do aluno (PDF)</a></div>
         <div className="row sb no-print" style={{ flexWrap: 'wrap', gap: 12 }}>
           <div><h1 className="h1">Relatório de {a.nome}</h1><p className="sub">Baixe como imagem ou salve em PDF para enviar ou imprimir.</p></div>
           <Exportar alvo="grafico-relatorio" arquivo={`relatorio-${slug(a.nome)}`} />
@@ -76,7 +76,7 @@ export default async function Relatorio({ searchParams }: { searchParams: Promis
     <>
       <div className="row sb no-print" style={{ flexWrap: 'wrap', gap: 12 }}>
         <div><h1 className="h1">Relatório de desempenho</h1><p className="sub">Escolha a turma, confira o gráfico e exporte como imagem ou PDF.</p></div>
-        <Exportar alvo="grafico-relatorio" arquivo={`relatorio-${slug(turma.nome)}`} />
+        <span className="row no-print"><a href={`/api/ficha?turma=${turma.id}`} className="btn sm" download>Fichas da turma (PDF)</a><Exportar alvo="grafico-relatorio" arquivo={`relatorio-${slug(turma.nome)}`} /></span>
       </div>
       <div className="tabs no-print" role="tablist">
         {turmas.map(t => <Link key={t.id} scroll={false} className={t.id === turma.id ? 'on' : ''} href={'/professor/relatorio' + qs({ turma: t.id })}>{t.nome}</Link>)}
